@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный Квиз для Учеников</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 27px;
+        }
+        .correct { color: #27ae60; }
+        .wrong { color: #c0392b; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🧠 Разминка для ума</h1>
+    <div id="quiz">
+        <div class="question" id="question">Загрузка вопроса...</div>
+        <div class="options" id="options"></div>
+    </div>
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+    // Сюда можно добавлять любые свои вопросы
+    const quizData = [
+        {
+            question: "Сколько будет 7 умножить на 8?",
+            options: ["54", "56", "64", "48"],
+            correct: 1
+        },
+        {
+            question: "Какая планета Солнечной системы самая большая?",
+            options: ["Земля", "Марс", "Юпитер", "Сатурн"],
+            correct: 2
+        }
+    ];
+
+    let currentQuestion = 0;
+
+    function loadQuestion() {
+        const q = quizData[currentQuestion];
+        document.getElementById('question').innerText = q.question;
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+        document.getElementById('result').innerText = '';
+
+        q.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        const q = quizData[currentQuestion];
+        const resultDiv = document.getElementById('result');
+        
+        if (selectedIndex === q.correct) {
+            resultDiv.innerHTML = "<span class='correct'>🎉 Правильно! Молодец!</span>";
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    loadQuestion();
+                } else {
+                    document.getElementById('quiz').innerHTML = "<h2>🏆 Отличная работа! Все вопросы пройдены.</h2>";
+                    resultDiv.innerText = '';
+                }
+            }, 1500);
+        } else {
+            resultDiv.innerHTML = "<span class='wrong'>❌ Попробуй еще раз!</span>";
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
