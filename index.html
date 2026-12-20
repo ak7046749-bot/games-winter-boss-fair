@@ -464,15 +464,17 @@ BOSSES.forEach(b => {
   im.src = b.img;
   bossImgs[b.key] = im;
 });
+const heroImg = new Image();
+heroImg.src = "hero.webp";
 
 function saveState() {
-  localStorage.setItem("fair_bosses_v2", JSON.stringify({
+  localStorage.setItem("fair_bosses_v3", JSON.stringify({
     lang: state.lang, hp: state.hp, score: state.score, correct: state.correct, defeated: state.defeated
   }));
 }
 function loadState() {
   try {
-    const r = JSON.parse(localStorage.getItem("fair_bosses_v2"));
+    const r = JSON.parse(localStorage.getItem("fair_bosses_v3"));
     if (r) {
       state.lang = r.lang || "ru";
       state.hp = typeof r.hp === "number" ? r.hp : 5;
@@ -801,7 +803,20 @@ function tickLoop() {
   }
 
   const bob = Math.sin(frame * 0.08) * 6;
-  drawPixelHero(state.heroX, 250, bob, state.heroFlash);
+  if (heroImg.complete && heroImg.naturalWidth > 0) {
+    actx.save();
+    if (state.heroFlash > 0) actx.filter = "brightness(2.2)";
+    const hw = 144, hh = 144;
+    const hx = Math.round(state.heroX - hw / 2);
+    const hy = Math.round(250 - hh + 8 + bob);
+    actx.beginPath();
+    actx.roundRect(hx, hy, hw, hh, 18);
+    actx.clip();
+    actx.drawImage(heroImg, hx, hy, hw, hh);
+    actx.restore();
+  } else {
+    drawPixelHero(state.heroX, 250, bob, state.heroFlash);
+  }
 
   const img = bossImgs[b.key];
   actx.save();
