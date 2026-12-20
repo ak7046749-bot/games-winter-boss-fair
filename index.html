@@ -286,7 +286,8 @@
     <div class="hud-group">
       <button id="lang-ru" class="active-lang" onclick="setLang('ru')">RU</button>
       <button id="lang-ua" onclick="setLang('ua')">UA</button>
-      <button id="sound-btn" onclick="toggleSound()">🔊</button>
+      <button id="music-btn" onclick="toggleMusic()" title="Фоновая музыка">🎵</button>
+      <button id="sound-btn" onclick="toggleSound()" title="Звуки боя">🔊</button>
       <button id="teacher-btn" onclick="toggleTeacher()">👩‍🏫 Режим учителя</button>
       <button onclick="resetGame()">↺</button>
     </div>
@@ -299,7 +300,7 @@
           <h1 id="map-title">Зимняя математическая ярмарка</h1>
           <p id="map-sub">Выбери босса — на каждом по 5 заданий. Верный ответ запускает атаку героя и наносит урон!</p>
         </div>
-        <div class="pill" id="map-note">✨ Арт героя (hero.webp) + 4 босса</div>
+        <div class="pill" id="map-note">✨ Арт героя (hero.webp) + 4 босса + музыка</div>
       </div>
       <div class="nodes-grid" id="nodes-grid"></div>
     </div>
@@ -351,13 +352,15 @@
   </section>
 </div>
 
+<audio id="bgm-audio" loop preload="auto"></audio>
+
 <script>
 const I18N = {
   ru: {
     brand: "🎄 Ярмарка боссов • 7 класс", hp: "Жизни:", bosses: "Боссы:", score: "Очки:",
     teacher: "👩‍🏫 Режим учителя", mapTitle: "Зимняя математическая ярмарка",
     mapSub: "Выбери босса — на каждом по 5 заданий. Верный ответ запускает атаку героя и наносит урон!",
-    mapNote: "✨ Арт героя (hero.webp) + 4 босса", fight: "Сразиться с боссом", refight: "Пройти ещё раз",
+    mapNote: "✨ Арт героя (hero.webp) + 4 босса + музыка", fight: "Сразиться с боссом", refight: "Пройти ещё раз",
     defeated: "Побеждён ✓", alive: "Ждёт боя", back: "На карту ярмарки", hero: "Герой ярмарки",
     mech: { choice: "Выбери верный ответ", error: "Найди ошибку в раскрытии", missing: "Восстанови пропущенный элемент", match: "Сопоставь выражение и результат" },
     okMsg: "Прямое попадание! Герой наносит удар (-1 HP боссу, +100 очков).",
@@ -372,7 +375,7 @@ const I18N = {
     brand: "🎄 Ярмарок босів • 7 клас", hp: "Життя:", bosses: "Боси:", score: "Бали:",
     teacher: "👩‍🏫 Режим учителя", mapTitle: "Зимовий математичний ярмарок",
     mapSub: "Обери боса — на кожному по 5 завдань. Правильна відповідь запускає атаку героя й завдає шкоди!",
-    mapNote: "✨ Арт героя (hero.webp) + 4 боси", fight: "Бій з босом", refight: "Пройти ще раз",
+    mapNote: "✨ Арт героя (hero.webp) + 4 боси + музика", fight: "Бій з босом", refight: "Пройти ще раз",
     defeated: "Переможено ✓", alive: "Чекає бою", back: "На мапу ярмарку", hero: "Герой ярмарку",
     mech: { choice: "Обери правильну відповідь", error: "Знайди помилку в розкритті", missing: "Віднови пропущений елемент", match: "Зістав вираз і результат" },
     okMsg: "Влучний удар! Герой атакує (-1 HP босу, +100 балів).",
@@ -447,7 +450,7 @@ const BOSSES = [
 let state = {
   lang: "ru", hp: 5, score: 0, correct: 0,
   defeated: [false, false, false, false],
-  teacher: false, sound: true,
+  teacher: false, sound: true, music: false,
   bossIdx: 0, qIdx: 0, bossHp: 5, locked: false,
   heroX: 190, bossX: 780, heroFlash: 0, bossFlash: 0,
   slashTimer: 0, dmgTexts: [], particles: []
@@ -460,7 +463,6 @@ BOSSES.forEach(b => {
   bossImgs[b.key] = im;
 });
 
-// Load hero image with automatic extension fallback (hero.webp -> hero.jpg -> hero.png)
 const heroCandidates = ["hero.webp", "hero.jpg", "hero.png"];
 let heroCandidateIdx = 0;
 const heroImg = new Image();
@@ -473,14 +475,44 @@ heroImg.onload = () => { heroReady = true; };
 heroImg.onerror = () => { heroReady = false; tryNextHeroImg(); };
 tryNextHeroImg();
 
+// Background music loader with automatic format fallback
+const bgmEl = document.getElementById("bgm-audio");
+const bgmCandidates = ["bgm.mp3", "bgm.ogg", "bgm.wav"];
+let bgmIdx = 0;
+let bgmAvailable = false;
+bgmEl.volume = 0.28;
+function loadNextBgm() {
+  if (bgmIdx >= bgmCandidates.length) { bgmAvailable = false; return; }
+  bgmEl.src = bgmCandidates[bgmIdx++];
+  bgmEl.load();
+}
+bgmEl.addEventListener("canplaythrough", () => { bgmAvailable = true; }, { once: true });
+bgmEl.addEventListener("error", () => { loadNextBgm(); });
+loadNextBgm();
+
+function toggleMusic() {
+  const btn = document.getElementById("music-btn");
+  if (!state.music) {
+    state.music = true;
+    btn.textContent = "🎶";
+    if (bgmAvailable || bgmEl.src) {
+      bgmEl.play().catch(() => {});
+    }
+  } else {
+    state.music = false;
+    btn.textContent = "🎵";
+    bgmEl.pause();
+  }
+}
+
 function saveState() {
-  localStorage.setItem("fair_bosses_v4", JSON.stringify({
+  localStorage.setItem("fair_bosses_v5", JSON.stringify({
     lang: state.lang, hp: state.hp, score: state.score, correct: state.correct, defeated: state.defeated
   }));
 }
 function loadState() {
   try {
-    const r = JSON.parse(localStorage.getItem("fair_bosses_v4"));
+    const r = JSON.parse(localStorage.getItem("fair_bosses_v5"));
     if (r) {
       state.lang = r.lang || "ru";
       state.hp = typeof r.hp === "number" ? r.hp : 5;
@@ -569,6 +601,7 @@ function renderMap() {
 function showMap() { applyHud(); renderMap(); showScreen("screen-map"); }
 
 function startBattle(idx) {
+  if (state.music && bgmEl.paused) bgmEl.play().catch(() => {});
   state.bossIdx = idx; state.qIdx = 0; state.bossHp = 5; state.locked = false;
   state.heroX = 190; state.bossX = 780;
   showScreen("screen-battle");
