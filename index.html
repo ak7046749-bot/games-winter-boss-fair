@@ -685,36 +685,91 @@ actx.imageSmoothingEnabled = false;
 let frame = 0;
 
 function drawPixelHero(x, y, bob, flash) {
-  const p = 8;
+  const p = 5;
+  const attacking = state.heroX > 320;
+  const step = Math.sin(frame * 0.25) * (attacking ? 4 : 1.5);
   actx.save();
   actx.translate(Math.round(x), Math.round(y + bob));
-  // Cape
-  actx.fillStyle = flash > 0 ? "#ffffff" : "#9d4edd";
-  actx.fillRect(-5*p, -4*p, 2*p, 5*p);
-  // Body
-  actx.fillStyle = flash > 0 ? "#ffffff" : "#1d3557";
-  actx.fillRect(-3*p, -5*p, 6*p, 5*p);
-  // Belt
-  actx.fillStyle = "#ffd166";
-  actx.fillRect(-3*p, -2*p, 6*p, p);
+
+  // Ground shadow
+  actx.fillStyle = "rgba(0, 0, 0, 0.35)";
+  actx.fillRect(-7*p, -1, 14*p, 7);
+
+  // Flowing winter cloak / cape (dark outline + purple fill)
+  actx.fillStyle = "#180b29";
+  actx.fillRect(-8*p, -14*p, 5*p, 11*p);
+  actx.fillStyle = flash > 0 ? "#ffffff" : "#8b5cf6";
+  actx.fillRect(-7*p, -13*p, 4*p, 9*p);
+  actx.fillStyle = "#c4b5fd";
+  actx.fillRect(-7*p, -4*p, 4*p, p);
+
+  // Legs & boots (animated stride)
+  actx.fillStyle = "#111827";
+  actx.fillRect(-3*p, -5*p + step, 2*p, 5*p - step);
+  actx.fillRect(1*p, -5*p - step, 2*p, 5*p + step);
+  actx.fillStyle = "#7c2d12";
+  actx.fillRect(-4*p, -2*p + step, 3*p, 2*p);
+  actx.fillRect(1*p, -2*p - step, 3*p, 2*p);
+
+  // Armor tunic
+  actx.fillStyle = "#0f172a";
+  actx.fillRect(-4*p, -13*p, 8*p, 8*p);
+  actx.fillStyle = flash > 0 ? "#ffffff" : "#2563eb";
+  actx.fillRect(-3*p, -12*p, 6*p, 6*p);
+  // Gold belt & buckle
+  actx.fillStyle = "#f59e0b";
+  actx.fillRect(-3*p, -7*p, 6*p, 2*p);
+  actx.fillStyle = "#fef08a";
+  actx.fillRect(-p, -7*p, 2*p, 2*p);
+
+  // Back arm
+  actx.fillStyle = "#1d4ed8";
+  actx.fillRect(-5*p, -11*p, 2*p, 4*p);
+
   // Head
-  actx.fillStyle = flash > 0 ? "#ffffff" : "#ffe5d9";
-  actx.fillRect(-3*p, -9*p, 6*p, 4*p);
-  // Hat
-  actx.fillStyle = "#e63946";
-  actx.fillRect(-3*p, -11*p, 6*p, 2*p);
-  actx.fillRect(-1*p, -12*p, 4*p, p);
-  actx.fillStyle = "#fff";
-  actx.fillRect(3*p, -10*p, 2*p, 2*p);
-  // Eyes
-  actx.fillStyle = "#111";
-  actx.fillRect(0, -8*p, p, p);
-  actx.fillRect(2*p, -8*p, p, p);
-  // Sword
-  actx.fillStyle = "#e0fbfc";
-  actx.fillRect(4*p, -7*p, 5*p, p);
-  actx.fillStyle = "#ffd166";
-  actx.fillRect(3*p, -8*p, p, 3*p);
+  actx.fillStyle = "#1f2937";
+  actx.fillRect(-4*p, -20*p, 8*p, 8*p);
+  actx.fillStyle = flash > 0 ? "#ffffff" : "#fde6d8";
+  actx.fillRect(-3*p, -19*p, 6*p, 6*p);
+
+  // Hair / side locks
+  actx.fillStyle = "#451a03";
+  actx.fillRect(-4*p, -19*p, 2*p, 5*p);
+
+  // Eyes & rosy cheek
+  actx.fillStyle = "#0f172a";
+  actx.fillRect(p, -17*p, p, 2*p);
+  actx.fillRect(3*p, -17*p, p, 2*p);
+  actx.fillStyle = "#fb7185";
+  actx.fillRect(2*p, -15*p, p, p);
+
+  // Cozy winter mage-knight cap with pom-pom
+  actx.fillStyle = "#7f1d1d";
+  actx.fillRect(-5*p, -22*p, 10*p, 3*p);
+  actx.fillStyle = flash > 0 ? "#ffffff" : "#ef4444";
+  actx.fillRect(-4*p, -24*p, 8*p, 3*p);
+  actx.fillRect(-6*p, -23*p, 2*p, 2*p);
+  actx.fillStyle = "#f8fafc";
+  actx.fillRect(-4*p, -21*p, 9*p, 2*p);
+  actx.fillRect(-7*p, -23*p, 2*p, 2*p);
+
+  // Front arm + glowing magic sword
+  actx.fillStyle = "#fde6d8";
+  actx.fillRect(3*p, -11*p, 3*p, 2*p);
+  const swordTilt = attacking ? -1 : 0;
+  actx.save();
+  actx.translate(6*p, -10*p);
+  if (attacking) actx.rotate(0.45);
+  // Hilt & guard
+  actx.fillStyle = "#fbbf24";
+  actx.fillRect(0, -2*p, p, 5*p);
+  // Blade
+  actx.fillStyle = "#e0f2fe";
+  actx.fillRect(p, -p + swordTilt, 7*p, 2*p);
+  actx.fillStyle = "#38bdf8";
+  actx.fillRect(2*p, -p + swordTilt, 6*p, p);
+  actx.restore();
+
   actx.restore();
 }
 
