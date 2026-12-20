@@ -1,133 +1,1314 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Интерактивный Квиз для Учеников</title>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            background-color: #f0f4f8;
-            color: #333;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .quiz-container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-            max-width: 500px;
-            width: 100%;
-        }
-        h1 {
-            color: #2c3e50;
-            font-size: 24px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        .question {
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        button {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        button:hover {
-            background-color: #2980b9;
-        }
-        .result {
-            margin-top: 20px;
-            font-size: 18px;
-            font-weight: bold;
-            text-align: center;
-            min-height: 27px;
-        }
-        .correct { color: #27ae60; }
-        .wrong { color: #c0392b; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математическая ярмарка боссов — 7 класс</title>
+<style>
+  :root {
+    --bg-dark: #0f1c2e;
+    --bg-mid: #1a2f4a;
+    --panel: rgba(18, 33, 54, 0.92);
+    --panel-border: rgba(245, 200, 120, 0.45);
+    --gold: #ffd166;
+    --gold-dark: #c98a1e;
+    --cream: #fff6e5;
+    --accent-red: #e63946;
+    --accent-green: #2a9d8f;
+    --accent-blue: #4ea8de;
+    --shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 50% 15%, #233f63 0%, #0e1928 70%, #070d16 100%);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  /* Subtle snow overlay */
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Top HUD */
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--panel);
+    border: 2px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 12px 18px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(8px);
+    margin-bottom: 16px;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--gold);
+    letter-spacing: 0.3px;
+  }
+
+  .pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hearts {
+    color: #ff5c77;
+    letter-spacing: 2px;
+    font-size: 1.05rem;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--cream);
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  button:hover { transform: translateY(-1px); background: rgba(255,255,255,0.2); }
+  button:active { transform: translateY(1px); }
+
+  button.gold-btn {
+    background: linear-gradient(180deg, #ffe082, #d4942a);
+    color: #1b1408;
+    border: 1px solid #ffecb3;
+    box-shadow: 0 4px 14px rgba(255, 209, 102, 0.3);
+  }
+  button.gold-btn:hover { filter: brightness(1.06); }
+
+  button.active-lang {
+    background: var(--gold);
+    color: #151515;
+    border-color: #fff3c4;
+  }
+
+  /* Map Screen (Fairytale Winter Fair + Bosses) */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fair-map {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 3px solid var(--panel-border);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    min-height: 540px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255, 214, 128, 0.22), transparent 42%),
+      linear-gradient(180deg, #1b365d 0%, #2b5078 42%, #dce9f5 43%, #eef5fb 100%);
+  }
+
+  /* Decorative winter village SVG backdrop */
+  .map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .map-header-banner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 22px;
+    background: linear-gradient(180deg, rgba(8,16,30,0.72), rgba(8,16,30,0));
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .map-header-banner h1 {
+    font-size: 1.45rem;
+    color: var(--gold);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+  }
+  .map-header-banner p {
+    font-size: 0.95rem;
+    color: #f3f7fc;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  }
+
+  /* Nodes on the winding path */
+  .nodes-layer {
+    position: relative;
+    z-index: 3;
+    min-height: 450px;
+    padding: 16px 24px 36px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+    gap: 18px;
+    align-items: center;
+  }
+
+  .boss-node {
+    background: rgba(15, 28, 46, 0.9);
+    border: 2.5px solid rgba(255, 209, 102, 0.65);
+    border-radius: 20px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    position: relative;
+  }
+  .boss-node:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+  }
+  .boss-node.defeated {
+    border-color: #52b788;
+    box-shadow: 0 0 24px rgba(82, 183, 136, 0.35);
+  }
+  .boss-node:nth-child(odd) { transform: translateY(-14px); }
+  .boss-node:nth-child(even) { transform: translateY(18px); }
+  .boss-node:nth-child(odd):hover { transform: translateY(-19px); }
+  .boss-node:nth-child(even):hover { transform: translateY(13px); }
+
+  .node-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ffe082, #c98a1e);
+    color: #1a1206;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 1px solid #fff3c4;
+    white-space: nowrap;
+  }
+
+  .node-canvas {
+    width: 112px;
+    height: 112px;
+    margin: 10px auto 8px;
+    display: block;
+    image-rendering: pixelated;
+    background: radial-gradient(circle, rgba(255,224,130,0.22), transparent 70%);
+    border-radius: 14px;
+  }
+
+  .boss-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .boss-loc {
+    font-size: 0.82rem;
+    color: #d6e4f0;
+    margin-bottom: 6px;
+  }
+  .boss-topic {
+    font-size: 0.78rem;
+    color: #a8dadc;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 5px 8px;
+    margin-bottom: 10px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .status-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #ffd166;
+  }
+  .defeated .status-tag { color: #74c69d; }
+
+  /* Battle Screen */
+  .battle-card {
+    background: var(--panel);
+    border: 2.5px solid var(--panel-border);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .battle-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .arena-wrap {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.2);
+    margin-bottom: 18px;
+    background: #0c1624;
+  }
+
+  #battle-canvas {
+    width: 100%;
+    height: 290px;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .hp-bars {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    pointer-events: none;
+  }
+
+  .hp-box {
+    flex: 1;
+    max-width: 340px;
+    background: rgba(10, 18, 30, 0.78);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 12px;
+    padding: 7px 11px;
+  }
+  .hp-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .hp-track {
+    height: 10px;
+    background: rgba(255,255,255,0.14);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .hp-fill-hero {
+    height: 100%;
+    background: linear-gradient(90deg, #52b788, #95d5b2);
+    transition: width 0.3s ease;
+  }
+  .hp-fill-boss {
+    height: 100%;
+    background: linear-gradient(90deg, #e63946, #ff9f1c);
+    transition: width 0.3s ease;
+  }
+
+  .boss-quote {
+    background: rgba(255, 209, 102, 0.12);
+    border-left: 4px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-style: italic;
+    margin-bottom: 14px;
+    color: #fff3d1;
+  }
+
+  .question-box {
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.16);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #a8dadc;
+    margin-bottom: 8px;
+  }
+
+  .q-expr {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin: 6px 0 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .opt-btn {
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    background: rgba(255,255,255,0.09);
+    border: 1.5px solid rgba(255,255,255,0.22);
+    color: var(--cream);
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(255, 209, 102, 0.16);
+  }
+  .opt-btn.correct {
+    background: rgba(42, 157, 143, 0.45);
+    border-color: #74c69d;
+  }
+  .opt-btn.wrong {
+    background: rgba(230, 57, 70, 0.45);
+    border-color: #ff758f;
+  }
+
+  .feedback-box {
+    min-height: 52px;
+    border-radius: 14px;
+    padding: 12px 16px;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+
+  .teacher-panel {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(78, 168, 222, 0.14);
+    border: 1px dashed #72efdd;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .teacher-panel.visible { display: block; }
+
+  /* End / Game Over Screen */
+  .end-card {
+    text-align: center;
+    background: var(--panel);
+    border: 2.5px solid var(--panel-border);
+    border-radius: 24px;
+    padding: 36px 24px;
+    box-shadow: var(--shadow);
+  }
+  .end-card h2 {
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 22px 0;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .stat-val {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  @media (max-width: 860px) {
+    .nodes-layer { grid-template-columns: repeat(2, 1fr); }
+    .boss-node:nth-child(n) { transform: none; }
+    .options-grid { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
+<canvas id="snow-canvas"></canvas>
 
-<div class="quiz-container">
-    <h1>🧠 Разминка для ума</h1>
-    <div id="quiz">
-        <div class="question" id="question">Загрузка вопроса...</div>
-        <div class="options" id="options"></div>
+<div class="app-shell">
+  <header class="hud">
+    <div class="hud-group">
+      <div class="brand-title" id="hud-title">🎄 Ярмарка боссов • 7 класс</div>
+      <div class="pill">
+        <span id="hud-hp-label">Жизни:</span>
+        <span class="hearts" id="hud-hearts">♥♥♥♥♥</span>
+      </div>
+      <div class="pill">
+        <span id="hud-bosses-label">Боссы:</span>
+        <strong id="hud-bosses">0 / 4</strong>
+      </div>
+      <div class="pill">
+        <span id="hud-score-label">Очки:</span>
+        <strong id="hud-score">0</strong>
+      </div>
     </div>
-    <div class="result" id="result"></div>
+
+    <div class="hud-group">
+      <button id="btn-lang-ru" class="active-lang" onclick="setLang('ru')">RU</button>
+      <button id="btn-lang-ua" onclick="setLang('ua')">UA</button>
+      <button id="btn-sound" onclick="toggleSound()">🔊</button>
+      <button id="btn-teacher" onclick="toggleTeacher()">👩‍🏫 Режим учителя</button>
+      <button onclick="resetGame()">↺</button>
+    </div>
+  </header>
+
+  <!-- MAP SCREEN -->
+  <section id="screen-map" class="screen active">
+    <div class="fair-map">
+      <svg class="map-svg" viewBox="0 0 1100 540" preserveAspectRatio="none">
+        <!-- Winding fairy path -->
+        <path d="M 90 360 Q 280 280, 390 370 T 720 350 T 1010 320"
+              fill="none" stroke="#fff7e6" stroke-width="58" stroke-linecap="round" opacity="0.72"/>
+        <path d="M 90 360 Q 280 280, 390 370 T 720 350 T 1010 320"
+              fill="none" stroke="#ffd166" stroke-width="6" stroke-dasharray="14 14" opacity="0.65"/>
+        <!-- Pine silhouettes -->
+        <polygon points="120,160 75,245 165,245" fill="#184e4a" opacity="0.55"/>
+        <polygon points="550,115 505,205 595,205" fill="#184e4a" opacity="0.45"/>
+        <polygon points="960,150 910,240 1010,240" fill="#184e4a" opacity="0.55"/>
+      </svg>
+
+      <div class="map-header-banner">
+        <div>
+          <h1 id="map-title">Зимняя математическая ярмарка</h1>
+          <p id="map-subtitle">Победи всех 4 боссов алгебры — каждый правильный ответ наносит удар!</p>
+        </div>
+        <div class="pill" id="map-hint">✨ Сундуки и боссы открыты в любом порядке</div>
+      </div>
+
+      <div class="nodes-layer" id="nodes-layer"></div>
+    </div>
+  </section>
+
+  <!-- BATTLE SCREEN -->
+  <section id="screen-battle" class="screen">
+    <div class="battle-card">
+      <div class="battle-top">
+        <button onclick="showMap()">← <span id="btn-back-map">На карту ярмарки</span></button>
+        <div>
+          <strong id="battle-loc-title"></strong> • <span id="battle-q-progress"></span>
+        </div>
+      </div>
+
+      <div class="arena-wrap">
+        <div class="hp-bars">
+          <div class="hp-box">
+            <div class="hp-label">
+              <span id="hero-hp-name">Герой</span>
+              <span id="hero-hp-text">5 / 5</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill-hero" id="hero-hp-bar" style="width:100%"></div></div>
+          </div>
+          <div class="hp-box">
+            <div class="hp-label">
+              <span id="boss-hp-name">Босс</span>
+              <span id="boss-hp-text">5 / 5</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill-boss" id="boss-hp-bar" style="width:100%"></div></div>
+          </div>
+        </div>
+        <canvas id="battle-canvas" width="960" height="290"></canvas>
+      </div>
+
+      <div class="boss-quote" id="boss-quote"></div>
+
+      <div class="question-box">
+        <div class="q-meta">
+          <span id="q-mechanic-label"></span>
+          <span id="q-topic-label"></span>
+        </div>
+        <div class="q-expr" id="q-expr"></div>
+        <div class="options-grid" id="options-grid"></div>
+      </div>
+
+      <div class="feedback-box" id="feedback-box"></div>
+      <div class="teacher-panel" id="teacher-panel"></div>
+    </div>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="screen-end" class="screen">
+    <div class="end-card">
+      <div style="font-size:3rem; margin-bottom:8px;" id="end-icon">💎</div>
+      <h2 id="end-title">Победа!</h2>
+      <p id="end-text" style="max-width:600px; margin:0 auto; color:#e6eef8;"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-bosses">0/4</div>
+          <div id="stat-bosses-lbl">Боссов побеждено</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-hp">5</div>
+          <div id="stat-hp-lbl">Жизней осталось</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-correct">0</div>
+          <div id="stat-correct-lbl">Верных ответов</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-score">0</div>
+          <div id="stat-score-lbl">Очков набрано</div>
+        </div>
+      </div>
+
+      <button class="gold-btn" onclick="resetGame()" id="btn-play-again">Играть снова</button>
+    </div>
+  </section>
 </div>
 
 <script>
-    // Сюда можно добавлять любые свои вопросы
-    const quizData = [
-        {
-            question: "Сколько будет 7 умножить на 8?",
-            options: ["54", "56", "64", "48"],
-            correct: 1
-        },
-        {
-            question: "Какая планета Солнечной системы самая большая?",
-            options: ["Земля", "Марс", "Юпитер", "Сатурн"],
-            correct: 2
-        }
-    ];
+const I18N = {
+  ru: {
+    hudTitle: "🎄 Ярмарка боссов • 7 класс",
+    hpLabel: "Жизни:",
+    bossesLabel: "Боссы:",
+    scoreLabel: "Очки:",
+    teacher: "👩‍🏫 Режим учителя",
+    mapTitle: "Зимняя математическая ярмарка",
+    mapSubtitle: "Победи всех 4 боссов алгебры — каждый правильный ответ наносит удар!",
+    mapHint: "✨ Сундуки и боссы открыты в любом порядке",
+    fightBtn: "Сразиться с боссом",
+    refightBtn: "Пройти ещё раз",
+    defeated: "Побеждён ✓",
+    alive: "Ждёт боя",
+    backMap: "На карту ярмарки",
+    heroName: "Герой ярмарки",
+    mechChoice: "Выбери верный ответ",
+    mechError: "Найди ошибку в раскрытии",
+    mechMissing: "Восстанови пропущенный элемент",
+    mechMatch: "Сопоставь выражение и результат",
+    correctMsg: "Точный удар! Босс теряет 1 HP, а ты получаешь +100 очков.",
+    wrongMsg: "Босс контратакует (-1 жизнь). Подсказка: ",
+    bossDefeatedMsg: "Босс повержен! +300 бонусных очков. Возвращаемся на карту...",
+    gameOverTitle: "Жизни закончились",
+    gameOverText: "Зимняя буря оказалась сильной, но ты всегда можешь пересобрать формулы и попробовать снова.",
+    victoryTitle: "Легендарный кристалл получен!",
+    victoryText: "Все 4 босса ярмарки повержены, а рождественский огонь алгебры зажжён!",
+    playAgain: "Играть снова",
+    statBosses: "Боссов побеждено",
+    statHp: "Жизней осталось",
+    statCorrect: "Верных ответов",
+    statScore: "Очков набрано",
+    teacherPrefix: "Ответ и разбор учителя: "
+  },
+  ua: {
+    hudTitle: "🎄 Ярмарок босів • 7 клас",
+    hpLabel: "Життя:",
+    bossesLabel: "Боси:",
+    scoreLabel: "Бали:",
+    teacher: "👩‍🏫 Режим учителя",
+    mapTitle: "Зимовий математичний ярмарок",
+    mapSubtitle: "Переможи всіх 4 босів алгебри — кожна правильна відповідь завдає удару!",
+    mapHint: "✨ Скрині та боси відкриті в будь-якому порядку",
+    fightBtn: "Бій з босом",
+    refightBtn: "Пройти ще раз",
+    defeated: "Переможено ✓",
+    alive: "Чекає бою",
+    backMap: "На мапу ярмарку",
+    heroName: "Герой ярмарку",
+    mechChoice: "Обери правильну відповідь",
+    mechError: "Знайди помилку в розкритті",
+    mechMissing: "Віднови пропущений елемент",
+    mechMatch: "Зістав вираз і результат",
+    correctMsg: "Влучний удар! Бос втрачає 1 HP, а ти отримуєш +100 балів.",
+    wrongMsg: "Бос контратакує (-1 життя). Підказка: ",
+    bossDefeatedMsg: "Боса переможено! +300 бонусних балів. Повертаємось на мапу...",
+    gameOverTitle: "Життя закінчилися",
+    gameOverText: "Зимова хурделиця виявилася сильною, але ти завжди можеш повторити формули та спробувати ще раз.",
+    victoryTitle: "Легендарний кристал здобуто!",
+    victoryText: "Усіх 4 босів ярмарку переможено, а різдвяний вогонь алгебри запалено!",
+    playAgain: "Грати знову",
+    statBosses: "Босів переможено",
+    statHp: "Життів залишилось",
+    statCorrect: "Правильних відповідей",
+    statScore: "Балів набрано",
+    teacherPrefix: "Відповідь і пояснення вчителя: "
+  }
+};
 
-    let currentQuestion = 0;
+const BOSSES = [
+  {
+    id: 0,
+    type: "witch",
+    color: "#9d4edd",
+    loc: { ru: "Заколдованный лес", ua: "Зачарований ліс" },
+    name: { ru: "Ведьма", ua: "Відьма" },
+    topic: { ru: "Умножение одночлена на многочлен", ua: "Множення одночлена на многочлен" },
+    quote: {
+      ru: "«Мои зелья кипят! Попробуй правильно раскрыть скобки, не перепутав знаки!»",
+      ua: "«Мої зілля киплять! Спробуй правильно розкрити дужки, не переплутавши знаки!»"
+    },
+    questions: [
+      {
+        mech: "choice",
+        expr: "3x(2x + 5)",
+        options: ["6x² + 15x", "6x² + 5", "5x² + 15x", "6x + 15x"],
+        answer: 0,
+        hint: { ru: "Умножь 3x на каждое слагаемое в скобках.", ua: "Помнож 3x на кожен доданок у дужках." },
+        explain: "3x·2x + 3x·5 = 6x² + 15x"
+      },
+      {
+        mech: "error",
+        expr: "-2a(3a - 4)",
+        options: ["-6a² + 8a", "-6a² - 8a", "6a² + 8a", "-5a² + 8a"],
+        answer: 0,
+        hint: { ru: "Минус на минус даёт плюс!", ua: "Мінус на мінус дає плюс!" },
+        explain: "-2a·3a = -6a², -2a·(-4) = +8a"
+      },
+      {
+        mech: "missing",
+        expr: "5m(2m + 3n) = 10m² + ___",
+        options: ["15mn", "8mn", "15m²n", "6mn"],
+        answer: 0,
+        hint: { ru: "Перемножь коэффициенты 5 и 3 и допиши m·n.", ua: "Перемнож коефіцієнти 5 і 3 та допиши m·n." },
+        explain: "5m·3n = 15mn"
+      },
+      {
+        mech: "match",
+        expr: "-4x(2x - 3y)",
+        options: ["-8x² + 12xy", "-8x² - 12xy", "-6x² + 12xy", "8x² - 12xy"],
+        answer: 0,
+        hint: { ru: "Следи за знаком при умножении -4x на -3y.", ua: "Стеж за знаком при множенні -4x на -3y." },
+        explain: "-4x·2x - (-4x)·3y = -8x² + 12xy"
+      },
+      {
+        mech: "choice",
+        expr: "2a²(3a - 5)",
+        options: ["6a³ - 10a²", "6a² - 10a", "5a³ - 10a²", "6a³ + 10a²"],
+        answer: 0,
+        hint: { ru: "При умножении степеней с одинаковым основанием показатели складываются.", ua: "При множенні степенів з однаковою основою показники додаються." },
+        explain: "2a²·3a = 6a³, 2a²·(-5) = -10a²"
+      }
+    ]
+  },
+  {
+    id: 1,
+    type: "troll",
+    color: "#52b788",
+    loc: { ru: "Каменная крепость", ua: "Кам'яна фортеця" },
+    name: { ru: "Тролль", ua: "Троль" },
+    topic: { ru: "Умножение многочлена на многочлен", ua: "Множення многочлена на многочлен" },
+    quote: {
+      ru: "«Мост дрожит! Перемножь каждый член на каждый и приведи подобные!»",
+      ua: "«Міст тремтить! Перемнож кожен член на кожен і зведи подібні!»"
+    },
+    questions: [
+      {
+        mech: "choice",
+        expr: "(x + 3)(x + 2)",
+        options: ["x² + 5x + 6", "x² + 6x + 5", "x² + 5x + 5", "2x + 5"],
+        answer: 0,
+        hint: { ru: "x² + 2x + 3x + 6.", ua: "x² + 2x + 3x + 6." },
+        explain: "x² + (2+3)x + 6 = x² + 5x + 6"
+      },
+      {
+        mech: "error",
+        expr: "(a - 4)(a + 2)",
+        options: ["a² - 2a - 8", "a² + 2a - 8", "a² - 6a - 8", "a² - 2a + 8"],
+        answer: 0,
+        hint: { ru: "-4a + 2a = -2a, а -4·2 = -8.", ua: "-4a + 2a = -2a, а -4·2 = -8." },
+        explain: "a² + 2a - 4a - 8 = a² - 2a - 8"
+      },
+      {
+        mech: "missing",
+        expr: "(2x + 1)(x + 3) = 2x² + ___ + 3",
+        options: ["7x", "5x", "6x", "3x"],
+        answer: 0,
+        hint: { ru: "Сложи 6x и 1x.", ua: "Додай 6x і 1x." },
+        explain: "2x·3 + 1·x = 6x + x = 7x"
+      },
+      {
+        mech: "match",
+        expr: "(m - 5)(m - 2)",
+        options: ["m² - 7m + 10", "m² - 3m - 10", "m² + 7m + 10", "m² - 7m - 10"],
+        answer: 0,
+        hint: { ru: "(-5)·(-2) = +10.", ua: "(-5)·(-2) = +10." },
+        explain: "m² - 2m - 5m + 10 = m² - 7m + 10"
+      },
+      {
+        mech: "choice",
+        expr: "(2a + 3)(a - 4)",
+        options: ["2a² - 5a - 12", "2a² + 5a - 12", "2a² - 11a - 12", "2a² - 5a + 12"],
+        answer: 0,
+        hint: { ru: "2a·a - 8a + 3a - 12.", ua: "2a·a - 8a + 3a - 12." },
+        explain: "2a² - 8a + 3a - 12 = 2a² - 5a - 12"
+      }
+    ]
+  },
+  {
+    id: 2,
+    type: "spider",
+    color: "#4ea8de",
+    loc: { ru: "Ледяная пещера", ua: "Льодяна печера" },
+    name: { ru: "Огромный паук", ua: "Величезний павук" },
+    topic: { ru: "Формулы сокращённого умножения", ua: "Формули скороченого множення" },
+    quote: {
+      ru: "«Вспомни формулы квадратов и кубов, иначе запутаешься в моей паутине!»",
+      ua: "«Згадай формули квадратів і кубів, інакше заплутаєшся в моєму павутинні!»"
+    },
+    questions: [
+      {
+        mech: "choice",
+        expr: "(x + 4)²",
+        options: ["x² + 8x + 16", "x² + 16", "x² + 4x + 16", "x² - 8x + 16"],
+        answer: 0,
+        hint: { ru: "Не забудь про удвоенное произведение 2·x·4.", ua: "Не забудь про подвоєний добуток 2·x·4." },
+        explain: "(a+b)² = a² + 2ab + b²"
+      },
+      {
+        mech: "error",
+        expr: "(a - 3)²",
+        options: ["a² - 6a + 9", "a² - 9", "a² - 3a + 9", "a² + 6a + 9"],
+        answer: 0,
+        hint: { ru: "Квадрат разности: a² - 2ab + b².", ua: "Квадрат різниці: a² - 2ab + b²." },
+        explain: "a² - 2·a·3 + 3² = a² - 6a + 9"
+      },
+      {
+        mech: "match",
+        expr: "(x + 5)(x - 5)",
+        options: ["x² - 25", "x² + 25", "x² - 10x - 25", "x² - 5"],
+        answer: 0,
+        hint: { ru: "Это разность квадратов: a² - b².", ua: "Це різниця квадратів: a² - b²." },
+        explain: "(x+5)(x-5) = x² - 25"
+      },
+      {
+        mech: "missing",
+        expr: "(m + 2)³ = m³ + 6m² + ___ + 8",
+        options: ["12m", "6m", "4m", "24m"],
+        answer: 0,
+        hint: { ru: "3·m·2² = 3·m·4.", ua: "3·m·2² = 3·m·4." },
+        explain: "(m+2)³ = m³ + 6m² + 12m + 8"
+      },
+      {
+        mech: "choice",
+        expr: "(a - 2)³",
+        options: ["a³ - 6a² + 12a - 8", "a³ - 8", "a³ + 6a² + 12a - 8", "a³ - 2a² + 4a - 8"],
+        answer: 0,
+        hint: { ru: "Знаки чередуются: +, -, +, -.", ua: "Знаки чергуються: +, -, +, -." },
+        explain: "a³ - 3a²·2 + 3a·4 - 8"
+      }
+    ]
+  },
+  {
+    id: 3,
+    type: "dragon",
+    color: "#ff6b35",
+    loc: { ru: "Огненная гора", ua: "Вогняна гора" },
+    name: { ru: "Дракон", ua: "Дракон" },
+    topic: { ru: "Вынесение общего множителя за скобки", ua: "Винесення спільного множника за дужки" },
+    quote: {
+      ru: "«Последнее испытание! Найди наибольший общий множитель и погаси моё пламя!»",
+      ua: "«Останнє випробування! Знайди найбільший спільний множник і загаси моє полум'я!»"
+    },
+    questions: [
+      {
+        mech: "choice",
+        expr: "6x + 12",
+        options: ["6(x + 2)", "3(2x + 6)", "12(x + 1)", "6(x + 12)"],
+        answer: 0,
+        hint: { ru: "НОД(6, 12) = 6.", ua: "НСД(6, 12) = 6." },
+        explain: "6x + 12 = 6(x + 2)"
+      },
+      {
+        mech: "missing",
+        expr: "8a² - 4a = 4a(___)",
+        options: ["2a - 1", "2a - 4", "4a - 1", "2a"],
+        answer: 0,
+        hint: { ru: "При делении 4a на само себя остаётся 1.", ua: "При діленні 4a на саме себе залишається 1." },
+        explain: "8a² - 4a = 4a(2a - 1)"
+      },
+      {
+        mech: "match",
+        expr: "15xy + 10x",
+        options: ["5x(3y + 2)", "5(3xy + 2x)", "x(15y + 10)", "5xy(3 + 2)"],
+        answer: 0,
+        hint: { ru: "Общий множитель — 5x.", ua: "Спільний множник — 5x." },
+        explain: "15xy + 10x = 5x(3y + 2)"
+      },
+      {
+        mech: "error",
+        expr: "12m² - 18m",
+        options: ["6m(2m - 3)", "3m(4m - 6)", "6(2m² - 3m)", "6m(2m + 3)"],
+        answer: 0,
+        hint: { ru: "Выносим наибольший общий множитель 6m.", ua: "Виносимо найбільший спільний множник 6m." },
+        explain: "12m² - 18m = 6m(2m - 3)"
+      },
+      {
+        mech: "choice",
+        expr: "9a²b + 6ab²",
+        options: ["3ab(3a + 2b)", "3a(3ab + 2b²)", "ab(9a + 6b)", "9ab(a + b)"],
+        answer: 0,
+        hint: { ru: "Бери наименьшие степени общих букв: a и b.", ua: "Бери найменші степені спільних букв: a і b." },
+        explain: "9a²b + 6ab² = 3ab(3a + 2b)"
+      }
+    ]
+  }
+];
 
-    function loadQuestion() {
-        const q = quizData[currentQuestion];
-        document.getElementById('question').innerText = q.question;
-        const optionsContainer = document.getElementById('options');
-        optionsContainer.innerHTML = '';
-        document.getElementById('result').innerText = '';
+let state = {
+  lang: "ru",
+  hp: 5,
+  score: 0,
+  correctCount: 0,
+  defeated: [false, false, false, false],
+  teacher: false,
+  sound: true,
+  currentBoss: 0,
+  qIndex: 0,
+  bossHp: 5,
+  locked: false,
+  heroAnim: "idle",
+  bossAnim: "idle",
+  animTimer: 0
+};
 
-        q.options.forEach((option, index) => {
-            const btn = document.createElement('button');
-            btn.innerText = option;
-            btn.onclick = () => checkAnswer(index);
-            optionsContainer.appendChild(btn);
-        });
+function saveState() {
+  localStorage.setItem("math_fair_bosses_v1", JSON.stringify({
+    lang: state.lang,
+    hp: state.hp,
+    score: state.score,
+    correctCount: state.correctCount,
+    defeated: state.defeated
+  }));
+}
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("math_fair_bosses_v1"));
+    if (raw) {
+      state.lang = raw.lang || "ru";
+      state.hp = typeof raw.hp === "number" ? raw.hp : 5;
+      state.score = raw.score || 0;
+      state.correctCount = raw.correctCount || 0;
+      if (Array.isArray(raw.defeated) && raw.defeated.length === 4) {
+        state.defeated = raw.defeated;
+      }
     }
+  } catch (e) {}
+}
 
-    function checkAnswer(selectedIndex) {
-        const q = quizData[currentQuestion];
-        const resultDiv = document.getElementById('result');
-        
-        if (selectedIndex === q.correct) {
-            resultDiv.innerHTML = "<span class='correct'>🎉 Правильно! Молодец!</span>";
-            setTimeout(() => {
-                currentQuestion++;
-                if (currentQuestion < quizData.length) {
-                    loadQuestion();
-                } else {
-                    document.getElementById('quiz').innerHTML = "<h2>🏆 Отличная работа! Все вопросы пройдены.</h2>";
-                    resultDiv.innerText = '';
-                }
-            }, 1500);
-        } else {
-            resultDiv.innerHTML = "<span class='wrong'>❌ Попробуй еще раз!</span>";
-        }
+function playTone(type) {
+  if (!state.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (type === "hit") {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+    } else if (type === "hurt") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.22);
+    } else {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + 0.35);
     }
+    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.36);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.37);
+  } catch (e) {}
+}
 
-    loadQuestion();
+function setLang(lang) {
+  state.lang = lang;
+  saveState();
+  applyI18n();
+  renderMap();
+  if (document.getElementById("screen-battle").classList.contains("active")) {
+    renderQuestion();
+  }
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  document.getElementById("btn-sound").textContent = state.sound ? "🔊" : "🔇";
+}
+
+function toggleTeacher() {
+  state.teacher = !state.teacher;
+  document.getElementById("teacher-panel").classList.toggle("visible", state.teacher);
+  renderQuestion();
+}
+
+function resetGame() {
+  state.hp = 5;
+  state.score = 0;
+  state.correctCount = 0;
+  state.defeated = [false, false, false, false];
+  state.currentBoss = 0;
+  state.qIndex = 0;
+  state.bossHp = 5;
+  state.locked = false;
+  saveState();
+  applyI18n();
+  showMap();
+}
+
+function applyI18n() {
+  const t = I18N[state.lang];
+  document.getElementById("btn-lang-ru").classList.toggle("active-lang", state.lang === "ru");
+  document.getElementById("btn-lang-ua").classList.toggle("active-lang", state.lang === "ua");
+  document.getElementById("hud-title").textContent = t.hudTitle;
+  document.getElementById("hud-hp-label").textContent = t.hpLabel;
+  document.getElementById("hud-bosses-label").textContent = t.bossesLabel;
+  document.getElementById("hud-score-label").textContent = t.scoreLabel;
+  document.getElementById("btn-teacher").textContent = t.teacher;
+  document.getElementById("map-title").textContent = t.mapTitle;
+  document.getElementById("map-subtitle").textContent = t.mapSubtitle;
+  document.getElementById("map-hint").textContent = t.mapHint;
+  document.getElementById("btn-back-map").textContent = t.backMap;
+  document.getElementById("hero-hp-name").textContent = t.heroName;
+  document.getElementById("btn-play-again").textContent = t.playAgain;
+  document.getElementById("stat-bosses-lbl").textContent = t.statBosses;
+  document.getElementById("stat-hp-lbl").textContent = t.statHp;
+  document.getElementById("stat-correct-lbl").textContent = t.statCorrect;
+  document.getElementById("stat-score-lbl").textContent = t.statScore;
+
+  const hp = Math.max(0, state.hp);
+  document.getElementById("hud-hearts").textContent = "♥".repeat(hp) + "♡".repeat(Math.max(0, 5 - hp));
+  document.getElementById("hud-bosses").textContent = `${state.defeated.filter(Boolean).length} / 4`;
+  document.getElementById("hud-score").textContent = state.score;
+}
+
+function drawPixelSprite(ctx, type, x, y, size, bob = 0) {
+  ctx.save();
+  ctx.translate(x, y + bob);
+  const p = size / 8;
+  if (type === "witch") {
+    ctx.fillStyle = "#3c096c";
+    ctx.fillRect(2*p, 0, 4*p, 2*p);
+    ctx.fillRect(1*p, 2*p, 6*p, p);
+    ctx.fillStyle = "#ffe5d9";
+    ctx.fillRect(2*p, 3*p, 4*p, 2*p);
+    ctx.fillStyle = "#c77dff";
+    ctx.fillRect(1.5*p, 5*p, 5*p, 3*p);
+  } else if (type === "troll") {
+    ctx.fillStyle = "#40916c";
+    ctx.fillRect(1*p, 1*p, 6*p, 6*p);
+    ctx.fillStyle = "#8d5524";
+    ctx.fillRect(6.5*p, 2*p, 1.5*p, 5*p);
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(2*p, 3*p, p, p);
+    ctx.fillRect(5*p, 3*p, p, p);
+  } else if (type === "spider") {
+    ctx.fillStyle = "#2b2d42";
+    ctx.fillRect(2*p, 2*p, 4*p, 4*p);
+    ctx.fillStyle = "#4ea8de";
+    ctx.fillRect(0, 3*p, 2*p, 3*p);
+    ctx.fillRect(6*p, 3*p, 2*p, 3*p);
+    ctx.fillStyle = "#ff4d6d";
+    ctx.fillRect(2.5*p, 3*p, p, p);
+    ctx.fillRect(4.5*p, 3*p, p, p);
+  } else if (type === "dragon") {
+    ctx.fillStyle = "#d62828";
+    ctx.fillRect(1*p, 2*p, 6*p, 5*p);
+    ctx.fillStyle = "#fcbf49";
+    ctx.fillRect(2*p, 0, 1.5*p, 2*p);
+    ctx.fillRect(5*p, 0, 1.5*p, 2*p);
+    ctx.fillRect(3*p, 4*p, 2*p, 3*p);
+  } else {
+    // Hero
+    ctx.fillStyle = "#e63946";
+    ctx.fillRect(2*p, 0, 4*p, 2*p);
+    ctx.fillStyle = "#ffe5d9";
+    ctx.fillRect(2*p, 2*p, 4*p, 2.5*p);
+    ctx.fillStyle = "#1d3557";
+    ctx.fillRect(1.5*p, 4.5*p, 5*p, 3.5*p);
+  }
+  ctx.restore();
+}
+
+function renderMap() {
+  const layer = document.getElementById("nodes-layer");
+  const t = I18N[state.lang];
+  layer.innerHTML = "";
+  BOSSES.forEach((b, idx) => {
+    const done = state.defeated[idx];
+    const card = document.createElement("div");
+    card.className = "boss-node" + (done ? " defeated" : "");
+    card.innerHTML = `
+      <div class="node-badge">${idx + 1}. ${b.loc[state.lang]}</div>
+      <canvas class="node-canvas" id="node-cvs-${idx}" width="112" height="112"></canvas>
+      <div class="boss-name">${b.name[state.lang]}</div>
+      <div class="boss-topic">${b.topic[state.lang]}</div>
+      <div class="status-tag">${done ? t.defeated : t.alive}</div>
+      <button class="gold-btn" style="width:100%" onclick="startBattle(${idx})">${done ? t.refightBtn : t.fightBtn}</button>
+    `;
+    layer.appendChild(card);
+    const cvs = card.querySelector("canvas");
+    const ctx = cvs.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    drawPixelSprite(ctx, b.type, 16, 16, 80, 0);
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function showMap() {
+  applyI18n();
+  renderMap();
+  showScreen("screen-map");
+}
+
+function startBattle(bossIdx) {
+  state.currentBoss = bossIdx;
+  state.qIndex = 0;
+  state.bossHp = 5;
+  state.locked = false;
+  state.heroAnim = "idle";
+  state.bossAnim = "idle";
+  showScreen("screen-battle");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const t = I18N[state.lang];
+  const boss = BOSSES[state.currentBoss];
+  const q = boss.questions[state.qIndex];
+
+  document.getElementById("battle-loc-title").textContent = `${boss.loc[state.lang]} — ${boss.name[state.lang]}`;
+  document.getElementById("battle-q-progress").textContent = `${state.qIndex + 1} / ${boss.questions.length}`;
+  document.getElementById("boss-hp-name").textContent = boss.name[state.lang];
+  document.getElementById("hero-hp-text").textContent = `${Math.max(0, state.hp)} / 5`;
+  document.getElementById("boss-hp-text").textContent = `${Math.max(0, state.bossHp)} / 5`;
+  document.getElementById("hero-hp-bar").style.width = `${Math.max(0, state.hp) * 20}%`;
+  document.getElementById("boss-hp-bar").style.width = `${Math.max(0, state.bossHp) * 20}%`;
+  document.getElementById("boss-quote").textContent = boss.quote[state.lang];
+
+  const mechMap = {
+    choice: t.mechChoice,
+    error: t.mechError,
+    missing: t.mechMissing,
+    match: t.mechMatch
+  };
+  document.getElementById("q-mechanic-label").textContent = mechMap[q.mech] || t.mechChoice;
+  document.getElementById("q-topic-label").textContent = boss.topic[state.lang];
+  document.getElementById("q-expr").textContent = q.expr;
+
+  const grid = document.getElementById("options-grid");
+  grid.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.textContent = opt;
+    btn.onclick = () => answerQuestion(i, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById("feedback-box").textContent = "";
+  const tp = document.getElementById("teacher-panel");
+  tp.textContent = `${t.teacherPrefix}${q.explain}`;
+  tp.classList.toggle("visible", state.teacher);
+}
+
+function answerQuestion(idx, btn) {
+  if (state.locked) return;
+  state.locked = true;
+  const t = I18N[state.lang];
+  const boss = BOSSES[state.currentBoss];
+  const q = boss.questions[state.qIndex];
+  const buttons = document.querySelectorAll(".opt-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  if (idx === q.answer) {
+    btn.classList.add("correct");
+    state.bossHp = Math.max(0, state.bossHp - 1);
+    state.score += 100;
+    state.correctCount += 1;
+    state.heroAnim = "attack";
+    state.bossAnim = "hurt";
+    state.animTimer = 28;
+    playTone("hit");
+    document.getElementById("feedback-box").textContent = t.correctMsg;
+    saveState();
+    applyI18n();
+
+    setTimeout(() => {
+      if (state.bossHp <= 0) {
+        state.defeated[state.currentBoss] = true;
+        state.score += 300;
+        saveState();
+        applyI18n();
+        playTone("win");
+        document.getElementById("feedback-box").textContent = t.bossDefeatedMsg;
+        setTimeout(() => {
+          if (state.defeated.every(Boolean)) {
+            showEnd(true);
+          } else {
+            showMap();
+          }
+        }, 1200);
+      } else {
+        state.qIndex = (state.qIndex + 1) % boss.questions.length;
+        state.locked = false;
+        renderQuestion();
+      }
+    }, 950);
+  } else {
+    btn.classList.add("wrong");
+    buttons[q.answer].classList.add("correct");
+    state.hp = Math.max(0, state.hp - 1);
+    state.bossAnim = "attack";
+    state.heroAnim = "hurt";
+    state.animTimer = 28;
+    playTone("hurt");
+    document.getElementById("feedback-box").textContent = t.wrongMsg + q.hint[state.lang];
+    saveState();
+    applyI18n();
+
+    setTimeout(() => {
+      if (state.hp <= 0) {
+        showEnd(false);
+      } else {
+        state.qIndex = (state.qIndex + 1) % boss.questions.length;
+        state.locked = false;
+        renderQuestion();
+      }
+    }, 1350);
+  }
+}
+
+function showEnd(victory) {
+  const t = I18N[state.lang];
+  document.getElementById("end-icon").textContent = victory ? "💎" : "❄️";
+  document.getElementById("end-title").textContent = victory ? t.victoryTitle : t.gameOverTitle;
+  document.getElementById("end-text").textContent = victory ? t.victoryText : t.gameOverText;
+  document.getElementById("stat-bosses").textContent = `${state.defeated.filter(Boolean).length} / 4`;
+  document.getElementById("stat-hp").textContent = state.hp;
+  document.getElementById("stat-correct").textContent = state.correctCount;
+  document.getElementById("stat-score").textContent = state.score;
+  showScreen("screen-end");
+}
+
+/* Snow + Battle Canvas loop */
+const snowCanvas = document.getElementById("snow-canvas");
+const sctx = snowCanvas.getContext("2d");
+const flakes = Array.from({ length: 65 }, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: 1.2 + Math.random() * 2.4,
+  s: 0.6 + Math.random() * 1.4
+}));
+
+function resizeSnow() {
+  snowCanvas.width = window.innerWidth;
+  snowCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeSnow);
+resizeSnow();
+
+const battleCanvas = document.getElementById("battle-canvas");
+const bctx = battleCanvas.getContext("2d");
+bctx.imageSmoothingEnabled = false;
+let tick = 0;
+
+function loop() {
+  tick++;
+  // Snow
+  sctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  sctx.fillStyle = "rgba(255,255,255,0.75)";
+  for (const f of flakes) {
+    f.y += f.s;
+    f.x += Math.sin(tick * 0.015 + f.r) * 0.4;
+    if (f.y > snowCanvas.height) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
+    sctx.beginPath();
+    sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    sctx.fill();
+  }
+
+  // Battle arena
+  const boss = BOSSES[state.currentBoss];
+  bctx.clearRect(0, 0, battleCanvas.width, battleCanvas.height);
+  const grad = bctx.createLinearGradient(0, 0, 0, battleCanvas.height);
+  grad.addColorStop(0, "#122238");
+  grad.addColorStop(0.75, boss.color + "33");
+  grad.addColorStop(1, "#e2edf7");
+  bctx.fillStyle = grad;
+  bctx.fillRect(0, 0, battleCanvas.width, battleCanvas.height);
+
+  // Ground
+  bctx.fillStyle = "#dce8f2";
+  bctx.fillRect(0, 238, battleCanvas.width, 52);
+  bctx.fillStyle = "#2b4162";
+  bctx.fillRect(0, 238, battleCanvas.width, 8);
+
+  if (state.animTimer > 0) {
+    state.animTimer--;
+    if (state.animTimer === 0) {
+      state.heroAnim = "idle";
+      state.bossAnim = "idle";
+    }
+  }
+
+  const bob = Math.sin(tick * 0.08) * 5;
+  const heroOffset = state.heroAnim === "attack" ? 130 : (state.heroAnim === "hurt" ? -18 : 0);
+  const bossOffset = state.bossAnim === "attack" ? -120 : (state.bossAnim === "hurt" ? 20 : 0);
+
+  drawPixelSprite(bctx, "hero", 190 + heroOffset, 134, 96, bob);
+  drawPixelSprite(bctx, boss.type, 670 + bossOffset, 122, 108, -bob);
+
+  requestAnimationFrame(loop);
+}
+
+loadState();
+applyI18n();
+renderMap();
+loop();
 </script>
-
 </body>
 </html>
